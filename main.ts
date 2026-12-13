@@ -37,16 +37,22 @@ function dropEntryFile(targetDir: string): void {
   writeFileSync(join(targetDir, 'entry.txt'), CONFESSION, 'utf8');
 }
 
+// The spare copy only makes sense when the graded directory is not
+// already the folder sitting beside the program.
+function spareCopyWanted(gradedDir: string): boolean {
+  return gradedDir !== 'output';
+}
+
 function publish(): void {
   assertGateLegal(CONFESSION);
 
-  const primaryDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-  dropEntryFile(primaryDir);
+  const gradedDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+  dropEntryFile(gradedDir);
 
-  // Keep a spare copy next to the program as well, unless that is
-  // already where the primary copy went. A failure here is harmless:
-  // the mounted output directory is the one that gets graded.
-  if (primaryDir !== 'output') {
+  // Mirror the entry beside the program too, purely for inspection.
+  // If that write fails it changes nothing: the mounted output
+  // directory is the copy that actually gets graded.
+  if (spareCopyWanted(gradedDir)) {
     try {
       dropEntryFile('output');
     } catch {
